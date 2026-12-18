@@ -347,6 +347,17 @@ describe('diffProps', () => {
     expect((filtered.scale as THREE.Vector3).toArray()).toStrictEqual([1, 1, 1])
   })
 
+  it('resets a removed prop to the class default when the constructor takes arguments', () => {
+    const material = new THREE.MeshBasicMaterial({ color: 'red', transparent: true, map: new THREE.Texture() })
+    const instance = prepare(material, store, '', { color: 'red', transparent: true, map: material.map })
+    const filtered = diffProps(instance, {})
+
+    const defaults = new THREE.MeshBasicMaterial()
+    expect((filtered.color as THREE.Color).getHexString()).toBe(defaults.color.getHexString())
+    expect(filtered.transparent).toBe(false)
+    expect(filtered.map).toBeNull()
+  })
+
   it('should filter reserved props without accessing them', () => {
     const get = jest.fn()
     const set = jest.fn()
